@@ -6,6 +6,7 @@ import java.util.Map;
 
 import org.apache.logging.log4j.Logger;
 
+import cpw.mods.fml.client.event.ConfigChangedEvent;
 import cpw.mods.fml.common.Mod;
 import cpw.mods.fml.common.ModMetadata;
 import cpw.mods.fml.common.SidedProxy;
@@ -13,11 +14,16 @@ import cpw.mods.fml.common.event.FMLInitializationEvent;
 import cpw.mods.fml.common.event.FMLPostInitializationEvent;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
 import cpw.mods.fml.common.event.FMLServerStartingEvent;
+import cpw.mods.fml.common.eventhandler.EventBus;
+import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+
+import net.minecraftforge.event.entity.player.BonemealEvent;
 
 import com.glektarssza.gtnh_customizer.api.v2.annotation.NotNull;
 import com.glektarssza.gtnh_customizer.api.v2.annotation.Nullable;
 import com.glektarssza.gtnh_customizer.api.v2.exception.InvalidStateException;
 import com.glektarssza.gtnh_customizer.api.v2.functional.consumer.UnaryConsumer;
+import com.glektarssza.gtnh_customizer.event.ProxyConfigChangedEvent;
 
 /**
  * The root mod class.
@@ -29,6 +35,12 @@ public class GTNHCustomizer {
      */
     @SidedProxy(modId = Tags.MOD_ID, serverSide = "com.glektarssza.gtnh_customizer.CommonProxy", clientSide = "com.glektarssza.gtnh_customizer.ClientProxy")
     private static CommonProxy proxy;
+
+    /**
+     * The event bus for the mod.
+     */
+    @NotNull
+    public static final EventBus EVENT_BUS = new EventBus();
 
     /**
      * The maximum number of times to emit a warning before silencing it.
@@ -250,6 +262,7 @@ public class GTNHCustomizer {
     @Mod.EventHandler
     public void onPreInit(final FMLPreInitializationEvent event) {
         GTNHCustomizer.proxy.preInit(event);
+        GTNHCustomizer.EVENT_BUS.register(GTNHCustomizer.getInstance());
     }
 
     /**
@@ -280,5 +293,20 @@ public class GTNHCustomizer {
     @Mod.EventHandler
     public void onServerStarting(final FMLServerStartingEvent event) {
         GTNHCustomizer.proxy.serverStarting(event);
+    }
+
+    @SubscribeEvent
+    public void OnConfigChanged(final ConfigChangedEvent event) {
+        GTNHCustomizer.proxy.configChanged(event);
+    }
+
+    @SubscribeEvent
+    public void onProxyConfigChanged(final ProxyConfigChangedEvent event) {
+        GTNHCustomizer.proxy.proxyConfigChanged(event);
+    }
+
+    @SubscribeEvent
+    public void onBoneMeal(final BonemealEvent event) {
+        GTNHCustomizer.proxy.boneMeal(event);
     }
 }

@@ -22,6 +22,7 @@ import org.spongepowered.asm.mixin.Mixin;
 
 import com.glektarssza.gtnh_customizer.GTNHCustomizer;
 import com.glektarssza.gtnh_customizer.api.v2.annotation.NotNull;
+import com.glektarssza.gtnh_customizer.config.Config;
 import com.glektarssza.gtnh_customizer.networking.SOCKSv5Handler;
 import com.glektarssza.gtnh_customizer.utils.TypeHelpers;
 
@@ -58,6 +59,11 @@ public abstract class NetworkManagerMixin {
         final Operation<NetworkManager> original) {
         GTNHCustomizer.getLogger()
             .debug("Entering NetworkManager#provideLanClient wrapper...");
+        if (!Config.getProxySupportEnabled()) {
+            GTNHCustomizer.getLogger()
+                .debug("Proxy support not enabled, bypassing logic!");
+            return original.call(address, port);
+        }
         try {
             final URI uri = URI
                 .create("socket://" + address.getHostAddress() + ":"

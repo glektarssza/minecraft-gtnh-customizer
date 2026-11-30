@@ -16,7 +16,6 @@ import cpw.mods.fml.common.event.FMLPostInitializationEvent;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
 import cpw.mods.fml.common.event.FMLServerStartingEvent;
 import cpw.mods.fml.common.eventhandler.Event.Result;
-import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.relauncher.Side;
 
 import net.minecraftforge.common.MinecraftForge;
@@ -32,6 +31,7 @@ import com.glektarssza.gtnh_customizer.commands.ListDimensionsCommand;
 import com.glektarssza.gtnh_customizer.commands.RepairCommand;
 import com.glektarssza.gtnh_customizer.commands.TeleportCrossDimensionCommand;
 import com.glektarssza.gtnh_customizer.config.Config;
+import com.glektarssza.gtnh_customizer.event.ProxyConfigChangedEvent;
 
 import serverutils.ServerUtilitiesRegistry;
 import thaumcraft.common.blocks.BlockCustomPlant;
@@ -164,9 +164,10 @@ public class CommonProxy {
         this.getLogger().info(
             "Registering mod {} with the Forge event bus...",
             Tags.MOD_NAME);
-        MinecraftForge.EVENT_BUS.register(this);
+        MinecraftForge.EVENT_BUS.register(GTNHCustomizer.getInstance());
         // -- OnConfigChangedEvent comes in through here
-        FMLCommonHandler.instance().bus().register(this);
+        FMLCommonHandler.instance().bus().register(
+            GTNHCustomizer.getInstance());
         this.serverUtilitiesPreInit();
         this.getLogger().info(
             "Done pre-initializing server/common-side for {}!",
@@ -223,7 +224,6 @@ public class CommonProxy {
      *
      * @param event The incoming event.
      */
-    @SubscribeEvent
     public void boneMeal(final BonemealEvent event) {
         if (!Loader.isModLoaded("Thaumcraft")) {
             return;
@@ -268,13 +268,16 @@ public class CommonProxy {
         }
     }
 
-    @SubscribeEvent
     public void configChanged(final ConfigChangedEvent event) {
         if (!event.modID.equals(Tags.MOD_ID)) {
             return;
         }
         Config.refresh();
         Config.save();
+    }
+
+    public void proxyConfigChanged(final ProxyConfigChangedEvent event) {
+        // -- No-op
     }
 
     /**
