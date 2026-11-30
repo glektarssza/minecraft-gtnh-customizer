@@ -1,10 +1,6 @@
 package com.glektarssza.gtnh_customizer;
 
-import java.lang.invoke.MethodHandles;
 import java.net.ProxySelector;
-
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.World;
@@ -15,20 +11,11 @@ import cpw.mods.fml.relauncher.Side;
 
 import com.glektarssza.gtnh_customizer.api.v2.annotation.NotNull;
 import com.glektarssza.gtnh_customizer.networking.JVMPropertyProxySelector;
-import com.glektarssza.gtnh_customizer.utils.TypeHelpers;
 
 /**
  * The client-side proxy.
  */
 public class ClientProxy extends CommonProxy {
-    /**
-     * The logger for this class.
-     */
-    @NotNull
-    private static final Logger LOGGER = TypeHelpers
-        .castToNonNull(LogManager.getLogger(String.format("%s:%s", Tags.MOD_ID,
-            MethodHandles.lookup().lookupClass().getSimpleName())));
-
     /**
      * Get the Minecraft world.
      *
@@ -63,21 +50,21 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void preInit(final FMLPreInitializationEvent event) {
         super.preInit(event);
-        ClientProxy.LOGGER.info("Pre-initializing client-side for {}...",
+        this.getLogger().info("Pre-initializing client-side for {}...",
             Tags.MOD_NAME);
-        ClientProxy.LOGGER.info("Registering global proxy selector...",
+        this.getLogger().info("Registering global proxy selector...",
             Tags.MOD_NAME);
         try {
             ProxySelector.setDefault(
                 new JVMPropertyProxySelector("socksProxyHost",
                     "socksProxyPort"));
         } catch (final Throwable t) {
-            ClientProxy.LOGGER
+            this.getLogger()
                 .warn("Failed to register global proxy selector!");
-            ClientProxy.LOGGER
+            this.getLogger()
                 .warn(t);
         }
-        ClientProxy.LOGGER.info("Done pre-initializing client-side for {}!",
+        this.getLogger().info("Done pre-initializing client-side for {}!",
             Tags.MOD_NAME);
     }
 
@@ -89,12 +76,12 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void init(final FMLInitializationEvent event) {
         super.init(event);
-        ClientProxy.LOGGER.info("Initializing client-side for {}...",
+        this.getLogger().info("Initializing client-side for {}...",
             Tags.MOD_NAME);
-        ClientProxy.LOGGER.info("Registering key bindings for {}...",
+        this.getLogger().info("Registering key bindings for {}...",
             Tags.MOD_NAME);
         KeyBindings.registerKeybinds();
-        ClientProxy.LOGGER.info("Done initializing client-side for {}!",
+        this.getLogger().info("Done initializing client-side for {}!",
             Tags.MOD_NAME);
     }
 }
