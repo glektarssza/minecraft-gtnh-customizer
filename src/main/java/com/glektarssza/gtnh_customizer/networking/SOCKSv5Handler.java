@@ -74,8 +74,13 @@ public class SOCKSv5Handler extends ChannelDuplexHandler {
         if (SOCKSv5Handler.IPV4_REGEX.matcher(address).matches()) {
             final String[] comps = address.split("\\.");
             if (comps.length == 4
-                && Arrays.stream(comps).map(Long::parseLong)
-                    .allMatch(l -> l >= 0 && l <= 255)) {
+                && Arrays.stream(comps).<Byte>map(comp -> {
+                    try {
+                        return Byte.parseByte(comp);
+                    } catch (final Throwable t) {
+                        return -1;
+                    }
+                }).allMatch(l -> l >= 0 && l <= 255)) {
                 return SocksAddressType.IPv4;
             }
         } else if (address.contains(":")) {
