@@ -29,6 +29,8 @@ import com.glektarssza.gtnh_customizer.api.v2.exception.collection.KeyAlreadyExi
 import com.glektarssza.gtnh_customizer.config.categories.Commands;
 import com.glektarssza.gtnh_customizer.config.categories.Debugging;
 import com.glektarssza.gtnh_customizer.config.categories.Gameplay;
+import com.glektarssza.gtnh_customizer.config.categories.Networking;
+import com.glektarssza.gtnh_customizer.event.ProxyConfigChangedEvent;
 import com.glektarssza.gtnh_customizer.utils.ImmutableTuple;
 import com.glektarssza.gtnh_customizer.utils.TypeHelpers;
 
@@ -94,6 +96,12 @@ public final class Config {
     private static final Gameplay gameplayConfig = new Gameplay();
 
     /**
+     * The networking configuration object.
+     */
+    @NotNull
+    private static final Networking networkingConfig = new Networking();
+
+    /**
      * The debugging configuration object.
      */
     @NotNull
@@ -146,6 +154,11 @@ public final class Config {
      * Whether verbose logging is enabled.
      */
     private static boolean verboseLoggingEnabled;
+
+    /**
+     * Whether proxy support is enabled.
+     */
+    private static boolean proxySupportEnabled;
 
     /**
      * A random UUID which uniquely IDs this run of Minecraft.
@@ -542,6 +555,41 @@ public final class Config {
     }
 
     /**
+     * Get whether proxy support is enabled.
+     *
+     * @return Whether proxy support is enabled.
+     */
+    public static boolean getProxySupportEnabled() {
+        return Config.proxySupportEnabled;
+    }
+
+    /**
+     * Set whether proxy support is enabled.
+     *
+     * @param value Whether proxy support is enabled.
+     */
+    public static void setProxySupportEnabled(final boolean value) {
+        Config.proxySupportEnabled = value;
+        Config.networkingConfig.proxySupportEnabled
+            .saveValue(Config.configInstance);
+        GTNHCustomizer.EVENT_BUS.post(new ProxyConfigChangedEvent(value));
+    }
+
+    /**
+     * Reset whether proxy support is enabled.
+     */
+    public static void resetProxySupportEnabled() {
+        Config.setProxySupportEnabled(false);
+    }
+
+    /**
+     * Toggle whether proxy support is enabled.
+     */
+    public static void toggleProxySupportEnabled() {
+        Config.setProxySupportEnabled(!Config.getProxySupportEnabled());
+    }
+
+    /**
      * Get the main level configuration categories.
      *
      * @return A list of the main level configuration categories.
@@ -690,6 +738,7 @@ public final class Config {
         // -- Load updated values
         Config.commandsConfig.loadValues(Config.configInstance);
         Config.gameplayConfig.loadValues(Config.configInstance);
+        Config.networkingConfig.loadValues(Config.configInstance);
         Config.debuggingConfig.loadValues(Config.configInstance);
     }
 
@@ -852,59 +901,69 @@ public final class Config {
             true);
         Config.gameplayConfig.registerForgeConfigCategory(Config.configInstance,
             true);
+        Config.networkingConfig
+            .registerForgeConfigCategory(Config.configInstance, true);
         Config.debuggingConfig
             .registerForgeConfigCategory(Config.configInstance, true);
 
         // -- Load updated values
         Config.commandsConfig.loadValues(Config.configInstance);
         Config.gameplayConfig.loadValues(Config.configInstance);
+        Config.networkingConfig.loadValues(Config.configInstance);
         Config.debuggingConfig.loadValues(Config.configInstance);
 
         if (Config.getVerboseLoggingEnabled()) {
             GTNHCustomizer.getLogger()
-                .debug("Loaded mod configuration! Settings are:");
-            GTNHCustomizer.getLogger().debug("=== Gameplay ===");
-            GTNHCustomizer.getLogger().debug("Globally Immune Players:");
+                .info("Loaded mod configuration! Settings are:");
+            GTNHCustomizer.getLogger().info("=== Gameplay ===");
+            GTNHCustomizer.getLogger().info("Globally Immune Players:");
             for (final String player : Config.getGloballyImmunePlayers()) {
-                GTNHCustomizer.getLogger().debug(String.format("* %s", player));
+                GTNHCustomizer.getLogger().info(String.format("* %s", player));
             }
             GTNHCustomizer.getLogger()
-                .debug(String.format("Prevent Ender Mob Teleportation: %s",
+                .info(String.format("Prevent Ender Mob Teleportation: %s",
                     Config.getPreventEnderMobTeleportation()));
-            GTNHCustomizer.getLogger().debug("");
-            GTNHCustomizer.getLogger().debug("=== Commands ===");
+            GTNHCustomizer.getLogger().info("");
+            GTNHCustomizer.getLogger().info("=== Commands ===");
             GTNHCustomizer.getLogger()
-                .debug(String.format("Repair Raycast Ignores Liquids: %s",
+                .info(String.format("Repair Raycast Ignores Liquids: %s",
                     Config.getRepairCommandRaycastIgnoresLiquids()));
             GTNHCustomizer.getLogger()
-                .debug(String.format("Extinguish Max Block Volume: %s",
+                .info(String.format("Extinguish Max Block Volume: %s",
                     Config.getExtinguishCommandMaxVolume()));
-            GTNHCustomizer.getLogger().debug("");
-            GTNHCustomizer.getLogger().debug("=== Debugging ===");
+            GTNHCustomizer.getLogger().info("");
             GTNHCustomizer.getLogger()
-                .debug(String.format("Verbose Logging: %s",
-                    Config.getVerboseLoggingEnabled()));
-            GTNHCustomizer.getLogger().debug("");
+                .info("=== Gameplay - Tinker's Construct ===");
             GTNHCustomizer.getLogger()
-                .debug("=== Gameplay - Tinker's Construct ===");
-            GTNHCustomizer.getLogger()
-                .debug(String.format("Can Bone Meal Slime Saplings: %s",
+                .info(String.format("Can Bone Meal Slime Saplings: %s",
                     Config.getTConstructCanBoneMealSlimeSaplings()));
-            GTNHCustomizer.getLogger().debug("");
-            GTNHCustomizer.getLogger().debug("=== Gameplay - Thaumcraft ===");
+            GTNHCustomizer.getLogger().info("");
+            GTNHCustomizer.getLogger().info("=== Gameplay - Thaumcraft ===");
             GTNHCustomizer.getLogger()
-                .debug(String.format("Can Bone Meal Greatwood Saplings: %s",
+                .info(String.format("Can Bone Meal Greatwood Saplings: %s",
                     Config.getTConstructCanBoneMealSlimeSaplings()));
             GTNHCustomizer.getLogger()
-                .debug(String.format("Can Bone Meal Silverwood: %s",
+                .info(String.format("Can Bone Meal Silverwood: %s",
                     Config.getTConstructCanBoneMealSlimeSaplings()));
-            GTNHCustomizer.getLogger().debug("");
+            GTNHCustomizer.getLogger().info("");
             GTNHCustomizer.getLogger()
-                .debug("=== Gameplay - Xaero's World Map ===");
+                .info("=== Gameplay - Xaero's World Map ===");
             GTNHCustomizer.getLogger()
-                .debug(String.format("Show Hovered Over Biome in World Map: %s",
+                .info(String.format("Show Hovered Over Biome in World Map: %s",
                     Config.getXaerosWorldMapShowHoveredBiome()));
-            GTNHCustomizer.getLogger().debug("");
+            GTNHCustomizer.getLogger().info("");
+            GTNHCustomizer.getLogger()
+                .info("=== Networking ===");
+            GTNHCustomizer.getLogger()
+                .info(String.format("Proxy Support Enabled: %s",
+                    Config.getProxySupportEnabled()));
+            GTNHCustomizer.getLogger().info("");
+            GTNHCustomizer.getLogger()
+                .info("=== Debugging ===");
+            GTNHCustomizer.getLogger()
+                .info(String.format("Verbose Logging Enabled: %s",
+                    Config.getVerboseLoggingEnabled()));
+            GTNHCustomizer.getLogger().info("");
         }
     }
 
@@ -931,6 +990,7 @@ public final class Config {
         }
         Config.commandsConfig.saveValues(Config.configInstance);
         Config.gameplayConfig.saveValues(Config.configInstance);
+        Config.networkingConfig.saveValues(Config.configInstance);
         Config.debuggingConfig.saveValues(Config.configInstance);
         Config.configInstance.save();
     }

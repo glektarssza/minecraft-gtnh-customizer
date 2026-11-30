@@ -59,6 +59,11 @@
 ## 0.19.0 ##
 
 <!-- omit in toc -->
+### Features ###
+
+* Support connecting to servers via SOCKSv5 proxies.
+
+<!-- omit in toc -->
 ### Bug Fixes ###
 
 * Ensure that tabbing between fields in the Journeymap waypoint editor respects
