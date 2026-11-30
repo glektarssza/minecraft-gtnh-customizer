@@ -1,7 +1,6 @@
 package com.glektarssza.gtnh_customizer.mixins.early.vanilla;
 
 import java.io.IOException;
-import java.lang.invoke.MethodHandles;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.Proxy;
@@ -9,9 +8,6 @@ import java.net.ProxySelector;
 import java.net.URI;
 import java.util.Iterator;
 import java.util.List;
-
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -24,12 +20,13 @@ import net.minecraft.util.MessageSerializer2;
 
 import org.spongepowered.asm.mixin.Mixin;
 
-import com.glektarssza.gtnh_customizer.Tags;
+import com.glektarssza.gtnh_customizer.GTNHCustomizer;
 import com.glektarssza.gtnh_customizer.api.v2.annotation.NotNull;
 import com.glektarssza.gtnh_customizer.networking.SOCKSv5Handler;
 import com.glektarssza.gtnh_customizer.utils.TypeHelpers;
 
 import io.netty.bootstrap.Bootstrap;
+import io.netty.channel.Channel;
 import io.netty.channel.ChannelException;
 import io.netty.channel.ChannelInitializer;
 import io.netty.channel.ChannelOption;
@@ -42,14 +39,6 @@ import io.netty.util.concurrent.Promise;
  */
 @Mixin(NetworkManager.class)
 public abstract class NetworkManagerMixin {
-    /**
-     * The logger for this class.
-     */
-    @NotNull
-    private static final Logger LOGGER = TypeHelpers
-        .castToNonNull(LogManager.getLogger(String.format("%s:%s", Tags.MOD_ID,
-            MethodHandles.lookup().lookupClass().getSimpleName())));
-
     /**
      * A wrapper around the
      * {@link NetworkManager#provideLanClient(InetAddress, int)
@@ -67,130 +56,133 @@ public abstract class NetworkManagerMixin {
     private static NetworkManager wrapProvideLanClientWithProxySupport(
         final InetAddress address, final int port,
         final Operation<NetworkManager> original) {
-        NetworkManagerMixin.LOGGER
+        GTNHCustomizer.getLogger()
             .debug("Entering NetworkManager#provideLanClient wrapper...");
         try {
-            final NetworkManager networkManager = new NetworkManager(true);
             final URI uri = URI
                 .create("socket://" + address.getHostAddress() + ":"
                     + Integer.toString(port));
-            NetworkManagerMixin.LOGGER
+            GTNHCustomizer.getLogger()
                 .debug("Attempting to fetch default proxy selector...");
             final ProxySelector ps = ProxySelector.getDefault();
             final List<Proxy> proxies = ps.select(uri);
-            NetworkManagerMixin.LOGGER
+            GTNHCustomizer.getLogger()
                 .debug(
                     "Got {} possible proxies, attempting proxied connection!",
                     proxies.size());
             final Iterator<Proxy> it = proxies.iterator();
             while (it.hasNext()) {
                 final Proxy p = it.next();
-                Bootstrap bootstrap = new Bootstrap();
-                bootstrap = bootstrap.group(NetworkManager.eventLoops);
                 if (p == Proxy.NO_PROXY) {
-                    original.call(address, port);
-                } else if (p.address() instanceof InetSocketAddress) {
-                    NetworkManagerMixin.LOGGER
+                    return original.call(address, port);
+                } else if (p
+                    .address() instanceof final InetSocketAddress proxySocketAddress) {
+                    final NetworkManager networkManager = new NetworkManager(
+                        true);
+                    final Promise<Channel> socksPromise = NetworkManager.eventLoops
+                        .next().<Channel>newPromise();
+                    final Bootstrap bootstrap = new Bootstrap();
+                    bootstrap.group(NetworkManager.eventLoops);
+                    GTNHCustomizer.getLogger()
                         .debug(
                             "Attempting proxied connection via \"{}\" to \"{}\"...",
                             p, uri);
                     @NotNull
-                    final String proxyHostAddress = TypeHelpers
-                        .castToNonNull(
-                            ((InetSocketAddress) p.address()).getHostString());
-                    final Short proxyHostPort = (short) ((InetSocketAddress) p
-                        .address()).getPort();
+                    final String proxyHostAddress = proxySocketAddress
+                        .getHostString();
+                    final Short proxyHostPort = (short) proxySocketAddress
+                        .getPort();
                     @NotNull
                     final String targetHostAddress = TypeHelpers
                         .castToNonNull(address.toString()
                             .split("/")[0].isEmpty()
                                 ? address.toString().split("/")[1]
                                 : address.toString().split("/")[0]);
-                    final Short targetHostPort = address.toString()
-                        .split(":").length > 1
-                            ? Short.parseShort(address.toString().split(":")[1])
-                            : 25565;
-                    bootstrap = bootstrap
+                    bootstrap
                         .handler(new ChannelInitializer<NioSocketChannel>() {
                             @Override
                             protected void initChannel(
                                 final NioSocketChannel channel)
                                 throws Exception {
-                                final Promise<Object> socksPromise = NetworkManager.eventLoops
-                                    .next().<Object>newPromise();
-                                socksPromise.addListener(_ -> {
-                                    try {
-                                        channel.config().setOption(
-                                            ChannelOption.IP_TOS,
-                                            Integer.valueOf(24));
-                                    } catch (final ChannelException _) {
-                                        // -- Does nothing
-                                    }
+                                try {
+                                    channel.config().setOption(
+                                        ChannelOption.IP_TOS,
+                                        Integer.valueOf(24));
+                                } catch (final ChannelException _) {
+                                    // -- Does nothing
+                                }
 
-                                    try {
-                                        channel.config().setOption(
-                                            ChannelOption.TCP_NODELAY,
-                                            Boolean.valueOf(false));
-                                    } catch (final ChannelException _) {
-                                        // -- Does nothing
-                                    }
-
-                                    channel.pipeline()
-                                        .addLast("timeout",
-                                            new ReadTimeoutHandler(20))
-                                        .addLast("splitter",
-                                            new MessageDeserializer2())
-                                        .addLast("decoder",
-                                            new MessageDeserializer(
-                                                NetworkManager.field_152462_h))
-                                        .addLast("prepender",
-                                            new MessageSerializer2())
-                                        .addLast("encoder",
-                                            new MessageSerializer(
-                                                NetworkManager.field_152462_h))
-                                        .addLast("packet_handler",
-                                            networkManager);
-                                });
+                                try {
+                                    channel.config().setOption(
+                                        ChannelOption.TCP_NODELAY,
+                                        Boolean.valueOf(false));
+                                } catch (final ChannelException _) {
+                                    // -- Does nothing
+                                }
                                 channel.pipeline().addFirst("socks_connector",
                                     new SOCKSv5Handler(proxyHostAddress,
                                         proxyHostPort, targetHostAddress,
-                                        targetHostPort, socksPromise));
+                                        (short) port, socksPromise));
                             }
                         });
+                    try {
+                        bootstrap.channel(NioSocketChannel.class)
+                            .connect(proxySocketAddress).syncUninterruptibly();
+                        socksPromise.awaitUninterruptibly();
+                        final Channel channel = socksPromise.getNow();
+                        if (!socksPromise.isSuccess()) {
+                            throw new RuntimeException(
+                                "Failed to connect to SOCKSv5 proxy",
+                                socksPromise.cause());
+                        }
+                        channel.pipeline()
+                            .addLast("timeout",
+                                new ReadTimeoutHandler(20))
+                            .addLast("splitter",
+                                new MessageDeserializer2())
+                            .addLast("decoder",
+                                new MessageDeserializer(
+                                    NetworkManager.field_152462_h))
+                            .addLast("prepender",
+                                new MessageSerializer2())
+                            .addLast("encoder",
+                                new MessageSerializer(
+                                    NetworkManager.field_152462_h))
+                            .addLast("packet_handler",
+                                networkManager)
+                            // -- Signal again that the channel is active to
+                            // -- Minecraft's networking logic
+                            .fireChannelActive();
+                        GTNHCustomizer.getLogger()
+                            .debug(
+                                "Established a connection via proxy! Proceeding!");
+                        return networkManager;
+                    } catch (final Throwable t) {
+                        GTNHCustomizer.getLogger()
+                            .debug(
+                                "Failed to establish a connection via proxy, continuing to next proxy!",
+                                t);
+                        if (t instanceof final IOException ioe) {
+                            ps.connectFailed(uri, p.address(), ioe);
+                        }
+                    }
                 } else {
-                    NetworkManagerMixin.LOGGER
+                    GTNHCustomizer.getLogger()
                         .warn(
                             "Unsupported proxy type, continuing to next proxy!");
                     continue;
                 }
-                try {
-                    bootstrap.channel(NioSocketChannel.class)
-                        .connect(address, port)
-                        .syncUninterruptibly();
-                } catch (final Throwable t) {
-                    if (t instanceof final IOException ioe) {
-                        NetworkManagerMixin.LOGGER
-                            .debug(
-                                "Failed to establish a connection via proxy, continuing to next proxy!");
-                        ps.connectFailed(uri, p.address(), ioe);
-                        continue;
-                    }
-                }
-                NetworkManagerMixin.LOGGER
-                    .debug(
-                        "Establish a connection via proxy! Proceeding!");
-                return networkManager;
             }
-            NetworkManagerMixin.LOGGER
+            GTNHCustomizer.getLogger()
                 .debug(
                     "All proxies failed, falling back to Minecraft's logic!");
             // -- If none of our proxies work, just call the original method
             return original.call(address, port);
         } catch (final Throwable t) {
-            NetworkManagerMixin.LOGGER
+            GTNHCustomizer.getLogger()
                 .warn(
                     "Fatal unhandled exception in proxy support mixin while attempting server connection, falling back to Minecraft's original code!");
-            NetworkManagerMixin.LOGGER
+            GTNHCustomizer.getLogger()
                 .warn(t);
             // -- Any unhandled exceptions, just call the original method
             return original.call(address, port);

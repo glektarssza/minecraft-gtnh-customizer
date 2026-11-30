@@ -1,6 +1,5 @@
 package com.glektarssza.gtnh_customizer.networking;
 
-import java.lang.invoke.MethodHandles;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -8,16 +7,14 @@ import java.util.List;
 import java.util.Optional;
 import java.util.regex.Pattern;
 
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
-
-import com.glektarssza.gtnh_customizer.Tags;
+import com.glektarssza.gtnh_customizer.GTNHCustomizer;
 import com.glektarssza.gtnh_customizer.api.v2.annotation.NotNull;
 import com.glektarssza.gtnh_customizer.api.v2.annotation.Nullable;
 import com.glektarssza.gtnh_customizer.api.v2.exception.InvalidStateException;
 import com.glektarssza.gtnh_customizer.api.v2.exception.argument.ArgumentNullException;
 import com.glektarssza.gtnh_customizer.utils.TypeHelpers;
 
+import io.netty.channel.Channel;
 import io.netty.channel.ChannelDuplexHandler;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.handler.codec.socks.SocksAddressType;
@@ -49,14 +46,6 @@ public class SOCKSv5Handler extends ChannelDuplexHandler {
     };
 
     // #region Private Static Fields
-
-    /**
-     * The logger for this class.
-     */
-    @NotNull
-    private static final Logger LOGGER = TypeHelpers
-        .castToNonNull(LogManager.getLogger(String.format("%s:%s", Tags.MOD_ID,
-            MethodHandles.lookup().lookupClass().getSimpleName())));
 
     /**
      * A pattern for validating IPv4 addresses.
@@ -158,7 +147,7 @@ public class SOCKSv5Handler extends ChannelDuplexHandler {
      * The promise to trigger once the operation completes.
      */
     @NotNull
-    private final Promise<Object> promise;
+    private final Promise<Channel> promise;
 
     // #endregion
 
@@ -179,7 +168,7 @@ public class SOCKSv5Handler extends ChannelDuplexHandler {
         final @NotNull Short aProxyPort,
         final @NotNull String aTargetAddress,
         final @NotNull Short aTargetPort,
-        final @NotNull Promise<Object> aPromise) {
+        final @NotNull Promise<Channel> aPromise) {
         this(aProxyAddress, aProxyPort,
             TypeHelpers.castToNonNull(Optional.empty()),
             TypeHelpers.castToNonNull(Optional.empty()),
@@ -203,7 +192,7 @@ public class SOCKSv5Handler extends ChannelDuplexHandler {
         final @NotNull String aProxyPassword,
         final @NotNull String aTargetAddress,
         final @NotNull Short aTargetPort,
-        final @NotNull Promise<Object> aPromise) {
+        final @NotNull Promise<Channel> aPromise) {
         this(aProxyAddress, aProxyPort,
             TypeHelpers.castToNonNull(Optional.of(aProxyUsername)),
             TypeHelpers.castToNonNull(Optional.of(aProxyPassword)),
@@ -227,7 +216,7 @@ public class SOCKSv5Handler extends ChannelDuplexHandler {
         final @NotNull Optional<@NotNull String> aProxyPassword,
         final @NotNull String aTargetAddress,
         final @NotNull Short aTargetPort,
-        final @NotNull Promise<Object> aPromise) {
+        final @NotNull Promise<Channel> aPromise) {
         this.proxyAddress = aProxyAddress;
         this.proxyPort = aProxyPort;
         this.proxyUsername = aProxyUsername;
@@ -296,7 +285,10 @@ public class SOCKSv5Handler extends ChannelDuplexHandler {
         switch (this.state) {
             case HANDSHAKING:
                 if (msg instanceof final SocksInitResponse initResponse) {
-                    ctx.pipeline().remove("socks_init_response_decoder");
+                    if (ctx.pipeline()
+                        .get("socks_init_response_decoder") != null) {
+                        ctx.pipeline().remove("socks_init_response_decoder");
+                    }
                     switch (initResponse.authScheme()) {
                         case UNKNOWN:
                             this.fail(ctx, new RuntimeException(
@@ -339,7 +331,10 @@ public class SOCKSv5Handler extends ChannelDuplexHandler {
                 break;
             case AUTHENTICATING:
                 if (msg instanceof final SocksAuthResponse authResponse) {
-                    ctx.pipeline().remove("socks_auth_response_decoder");
+                    if (ctx.pipeline()
+                        .get("socks_auth_response_decoder") != null) {
+                        ctx.pipeline().remove("socks_auth_response_decoder");
+                    }
                     switch (authResponse.authStatus()) {
                         case SUCCESS:
                             ctx.pipeline().addAfter("socks_encoder",
@@ -362,7 +357,10 @@ public class SOCKSv5Handler extends ChannelDuplexHandler {
                 break;
             case CONNECTING:
                 if (msg instanceof final SocksCmdResponse cmdResponse) {
-                    ctx.pipeline().remove("socks_cmd_response_decoder");
+                    if (ctx.pipeline()
+                        .get("socks_cmd_response_decoder") != null) {
+                        ctx.pipeline().remove("socks_cmd_response_decoder");
+                    }
                     switch (cmdResponse.cmdStatus()) {
                         case SUCCESS:
                             this.succeed(ctx);
@@ -379,7 +377,7 @@ public class SOCKSv5Handler extends ChannelDuplexHandler {
                 }
                 break;
             default:
-                SOCKSv5Handler.LOGGER
+                GTNHCustomizer.getLogger()
                     .warn("Got unexpected message in SOCKSv5 proxy handler!");
                 break;
         }
@@ -404,7 +402,7 @@ public class SOCKSv5Handler extends ChannelDuplexHandler {
                 ctx.pipeline().remove(this.getClass());
             }
             this.state = State.CONNECTED;
-            this.promise.trySuccess(null);
+            this.promise.trySuccess(ctx.channel());
         } else {
             this.fail(ctx, new InvalidStateException(
                 "Attempted to succeed SOCKSv5 proxy connection while in invalid state: "
