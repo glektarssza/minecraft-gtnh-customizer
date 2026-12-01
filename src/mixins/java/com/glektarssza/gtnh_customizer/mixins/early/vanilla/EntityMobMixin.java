@@ -4,7 +4,6 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.monster.EntityMob;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.util.DamageSource;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -44,10 +43,8 @@ public class EntityMobMixin {
      * @param amount The amount of damage being done.
      * @param cir The callback return information.
      */
-    @Inject(method = "attackEntityFrom", at = @At("RETURN"), cancellable = true)
+    @Inject(method = "attackEntityFrom(Lnet/minecraft/util/DamageSource;F)Z", at = @At("RETURN"), cancellable = true)
     public void attackEntityFrom$disableIfConfigured(
-        final DamageSource damageSource,
-        final float amount,
         final CallbackInfoReturnable<Boolean> cir) {
         final EntityMob self = (EntityMob) (Object) this;
         final Entity targetEntity = self.getEntityToAttack();

@@ -64,9 +64,8 @@ public class EntityEndermanMixin {
      * @param z The Z coordinate to teleport to.
      * @param cir The callback return information.
      */
-    @Inject(method = "teleportTo", at = @At("HEAD"), cancellable = true)
-    public void teleportTo$disableIfConfigured(final double x, final double y,
-        final double z,
+    @Inject(method = "teleportTo(DDD)Z", at = @At("HEAD"), cancellable = true)
+    public void teleportTo$disableIfConfigured(
         final CallbackInfoReturnable<Boolean> cir) {
         if (Config.getPreventEnderMobTeleportation()) {
             cir.setReturnValue(false);
