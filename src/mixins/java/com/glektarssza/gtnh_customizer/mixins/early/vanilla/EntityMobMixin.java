@@ -39,8 +39,6 @@ public class EntityMobMixin {
     /**
      * Mixin for the {@code attackEntityFrom} method.
      *
-     * @param damageSource The source of the damage.
-     * @param amount The amount of damage being done.
      * @param cir The callback return information.
      */
     @Inject(method = "attackEntityFrom(Lnet/minecraft/util/DamageSource;F)Z", at = @At("RETURN"), cancellable = true)

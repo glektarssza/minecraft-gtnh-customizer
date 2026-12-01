@@ -59,9 +59,6 @@ public class EntityEndermanMixin {
     /**
      * Mixin for the {@code teleportTo} method.
      *
-     * @param x The X coordinate to teleport to.
-     * @param y The Y coordinate to teleport to.
-     * @param z The Z coordinate to teleport to.
      * @param cir The callback return information.
      */
     @Inject(method = "teleportTo(DDD)Z", at = @At("HEAD"), cancellable = true)
