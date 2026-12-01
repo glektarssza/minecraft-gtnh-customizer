@@ -12,21 +12,25 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import com.glektarssza.gtnh_customizer.utils.PlayerUtils;
 
+/**
+ * A mixin to the {@link EntityPigZombie} class.
+ */
 @Mixin(EntityPigZombie.class)
 public class EntityPigZombieMixin {
     /**
      * Mixin for the {@code findPlayerToAttack} method.
+     *
+     * @param cir The callback return information.
      */
     @Inject(method = "findPlayerToAttack", at = @At("RETURN"), cancellable = true)
-    public void findPlayerToAttack(CallbackInfoReturnable<Entity> cir) {
-        Entity target = cir.getReturnValue();
+    public void findPlayerToAttack(final CallbackInfoReturnable<Entity> cir) {
+        final Entity target = cir.getReturnValue();
         if (target == null) {
             return;
         }
-        if (!(target instanceof EntityPlayer)) {
+        if (!(target instanceof final EntityPlayer player)) {
             return;
         }
-        EntityPlayer player = (EntityPlayer) target;
         if (PlayerUtils.getIsPlayerGloballyImmune(player)) {
             cir.setReturnValue(null);
         }
@@ -34,17 +38,19 @@ public class EntityPigZombieMixin {
 
     /**
      * Mixin for the {@code becomeAngryAt} method.
+     *
+     * @param target The target to become angry at.
+     * @param ci The callback information.
      */
     @Inject(method = "becomeAngryAt", at = @At("HEAD"), cancellable = true)
-    public void becomeAngryAt$disableIfConfigured(Entity target,
-        CallbackInfo ci) {
+    public void becomeAngryAt$disableIfConfigured(final Entity target,
+        final CallbackInfo ci) {
         if (target == null) {
             return;
         }
-        if (!(target instanceof EntityPlayer)) {
+        if (!(target instanceof final EntityPlayer player)) {
             return;
         }
-        EntityPlayer player = (EntityPlayer) target;
         if (PlayerUtils.getIsPlayerGloballyImmune(player)) {
             ci.cancel();
         }

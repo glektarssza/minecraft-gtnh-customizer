@@ -26,15 +26,16 @@ public class EntityAIAttackOnCollideMixin {
 
     /**
      * Mixin for the {@code shouldExecute} method.
+     *
+     * @param cir The callback return information.
      */
     @Inject(method = "shouldExecute", at = @At("RETURN"), cancellable = true)
     private void shouldExecute$disableIfConfigured(
-        CallbackInfoReturnable<Boolean> cir) {
-        EntityLivingBase target = this.attacker.getAttackTarget();
-        if (!(target instanceof EntityPlayer)) {
+        final CallbackInfoReturnable<Boolean> cir) {
+        final EntityLivingBase target = this.attacker.getAttackTarget();
+        if (!(target instanceof final EntityPlayer player)) {
             return;
         }
-        EntityPlayer player = (EntityPlayer) target;
         if (PlayerUtils.getIsPlayerGloballyImmune(player)) {
             cir.setReturnValue(false);
         }

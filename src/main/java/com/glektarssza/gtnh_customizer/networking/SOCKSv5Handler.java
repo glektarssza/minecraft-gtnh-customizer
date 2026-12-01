@@ -1,5 +1,6 @@
 package com.glektarssza.gtnh_customizer.networking;
 
+import java.net.InetSocketAddress;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -70,9 +71,11 @@ public class SOCKSv5Handler extends ChannelDuplexHandler {
      * @return The SOCKS address type of the address.
      */
     @NotNull
-    public static SocksAddressType determineAddressType(final String address) {
-        if (SOCKSv5Handler.IPV4_REGEX.matcher(address).matches()) {
-            final String[] comps = address.split("\\.");
+    public static SocksAddressType determineAddressType(
+        final InetSocketAddress address) {
+        final String addressString = address.getHostString();
+        if (SOCKSv5Handler.IPV4_REGEX.matcher(addressString).matches()) {
+            final String[] comps = addressString.split("\\.");
             if (comps.length == 4
                 && Arrays.stream(comps).<Byte>map(comp -> {
                     try {
@@ -83,9 +86,9 @@ public class SOCKSv5Handler extends ChannelDuplexHandler {
                 }).allMatch(l -> l >= 0 && l <= 255)) {
                 return SocksAddressType.IPv4;
             }
-        } else if (address.contains(":")) {
+        } else if (addressString.contains(":")) {
             return SocksAddressType.IPv6;
-        } else if (address.contains(".")) {
+        } else if (addressString.contains(".")) {
             return SocksAddressType.DOMAIN;
         }
         return SocksAddressType.UNKNOWN;
@@ -99,25 +102,13 @@ public class SOCKSv5Handler extends ChannelDuplexHandler {
      * The address of the proxy server to connect to.
      */
     @NotNull
-    public final String proxyAddress;
-
-    /**
-     * The port of the proxy server to connect to.
-     */
-    @NotNull
-    public final Short proxyPort;
+    public final InetSocketAddress proxyAddress;
 
     /**
      * The address of the server to connect to on the other side of the proxy.
      */
     @NotNull
-    public final String targetAddress;
-
-    /**
-     * The address of the server to connect to on the other side of the proxy.
-     */
-    @NotNull
-    public final Short targetPort;
+    public final InetSocketAddress targetAddress;
 
     /**
      * The address type of the target address.
@@ -169,39 +160,31 @@ public class SOCKSv5Handler extends ChannelDuplexHandler {
      *        of the proxy.
      */
     public SOCKSv5Handler(
-        final @NotNull String aProxyAddress,
-        final @NotNull Short aProxyPort,
-        final @NotNull String aTargetAddress,
-        final @NotNull Short aTargetPort,
+        final @NotNull InetSocketAddress aProxyAddress,
+        final @NotNull InetSocketAddress aTargetAddress,
         final @NotNull Promise<Channel> aPromise) {
-        this(aProxyAddress, aProxyPort,
-            TypeHelpers.castToNonNull(Optional.empty()),
-            TypeHelpers.castToNonNull(Optional.empty()),
-            aTargetAddress, aTargetPort, aPromise);
+        this(aProxyAddress, TypeHelpers.castToNonNull(Optional.empty()),
+            TypeHelpers.castToNonNull(Optional.empty()), aTargetAddress,
+            aPromise);
     }
 
     /**
      * Create a new instance.
      *
      * @param aProxyAddress The address of the proxy server to connect to.
-     * @param aProxyPort The port of the proxy server to connect to.
      * @param aTargetAddress The address of the server to connect to on the
      *        other side of the proxy.
-     * @param aTargetPort The port of the server to connect to on the other side
-     *        of the proxy.
      */
     public SOCKSv5Handler(
-        final @NotNull String aProxyAddress,
-        final @NotNull Short aProxyPort,
+        final @NotNull InetSocketAddress aProxyAddress,
         final @NotNull String aProxyUsername,
         final @NotNull String aProxyPassword,
-        final @NotNull String aTargetAddress,
-        final @NotNull Short aTargetPort,
+        final @NotNull InetSocketAddress aTargetAddress,
         final @NotNull Promise<Channel> aPromise) {
-        this(aProxyAddress, aProxyPort,
+        this(aProxyAddress,
             TypeHelpers.castToNonNull(Optional.of(aProxyUsername)),
             TypeHelpers.castToNonNull(Optional.of(aProxyPassword)),
-            aTargetAddress, aTargetPort, aPromise);
+            aTargetAddress, aPromise);
     }
 
     /**
@@ -215,19 +198,15 @@ public class SOCKSv5Handler extends ChannelDuplexHandler {
      *        of the proxy.
      */
     private SOCKSv5Handler(
-        final @NotNull String aProxyAddress,
-        final @NotNull Short aProxyPort,
+        final @NotNull InetSocketAddress aProxyAddress,
         final @NotNull Optional<@NotNull String> aProxyUsername,
         final @NotNull Optional<@NotNull String> aProxyPassword,
-        final @NotNull String aTargetAddress,
-        final @NotNull Short aTargetPort,
+        final @NotNull InetSocketAddress aTargetAddress,
         final @NotNull Promise<Channel> aPromise) {
         this.proxyAddress = aProxyAddress;
-        this.proxyPort = aProxyPort;
         this.proxyUsername = aProxyUsername;
         this.proxyPassword = aProxyPassword;
         this.targetAddress = aTargetAddress;
-        this.targetPort = aTargetPort;
         this.promise = aPromise;
         this.state = State.IDLE;
         this.targetAddressType = SOCKSv5Handler
@@ -325,7 +304,8 @@ public class SOCKSv5Handler extends ChannelDuplexHandler {
                                 new SocksCmdResponseDecoder());
                             ctx.writeAndFlush(new SocksCmdRequest(
                                 SocksCmdType.CONNECT, this.targetAddressType,
-                                this.targetAddress, this.targetPort));
+                                this.targetAddress.getHostString(),
+                                this.targetAddress.getPort()));
                             this.state = State.CONNECTING;
                             break;
                     }
@@ -347,7 +327,8 @@ public class SOCKSv5Handler extends ChannelDuplexHandler {
                                 new SocksCmdResponseDecoder());
                             ctx.writeAndFlush(new SocksCmdRequest(
                                 SocksCmdType.CONNECT, this.targetAddressType,
-                                this.targetAddress, this.targetPort));
+                                this.targetAddress.getHostName(),
+                                this.targetAddress.getPort()));
                             this.state = State.CONNECTING;
                             break;
                         case FAILURE:

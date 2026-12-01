@@ -21,10 +21,8 @@ import net.minecraft.util.MessageSerializer2;
 import org.spongepowered.asm.mixin.Mixin;
 
 import com.glektarssza.gtnh_customizer.GTNHCustomizer;
-import com.glektarssza.gtnh_customizer.api.v2.annotation.NotNull;
 import com.glektarssza.gtnh_customizer.config.Config;
 import com.glektarssza.gtnh_customizer.networking.SOCKSv5Handler;
-import com.glektarssza.gtnh_customizer.utils.TypeHelpers;
 
 import io.netty.bootstrap.Bootstrap;
 import io.netty.channel.Channel;
@@ -40,6 +38,16 @@ import io.netty.util.concurrent.Promise;
  */
 @Mixin(NetworkManager.class)
 public abstract class NetworkManagerMixin {
+    /**
+     * The IP TOS.
+     */
+    public static final int IP_TOS = 24;
+
+    /**
+     * The timeout for reading from the pipeline.
+     */
+    public static final int READ_TIMEOUT = 20;
+
     /**
      * A wrapper around the
      * {@link NetworkManager#provideLanClient(InetAddress, int)
@@ -65,6 +73,8 @@ public abstract class NetworkManagerMixin {
             return original.call(address, port);
         }
         try {
+            final InetSocketAddress targetSocketAddress = new InetSocketAddress(
+                address, port);
             final URI uri = URI
                 .create("socket://" + address.getHostAddress() + ":"
                     + Integer.toString(port));
@@ -93,17 +103,6 @@ public abstract class NetworkManagerMixin {
                         .debug(
                             "Attempting proxied connection via \"{}\" to \"{}\"...",
                             p, uri);
-                    @NotNull
-                    final String proxyHostAddress = proxySocketAddress
-                        .getHostString();
-                    final Short proxyHostPort = (short) proxySocketAddress
-                        .getPort();
-                    @NotNull
-                    final String targetHostAddress = TypeHelpers
-                        .castToNonNull(address.toString()
-                            .split("/")[0].isEmpty()
-                                ? address.toString().split("/")[1]
-                                : address.toString().split("/")[0]);
                     bootstrap
                         .handler(new ChannelInitializer<NioSocketChannel>() {
                             @Override
@@ -113,7 +112,8 @@ public abstract class NetworkManagerMixin {
                                 try {
                                     channel.config().setOption(
                                         ChannelOption.IP_TOS,
-                                        Integer.valueOf(24));
+                                        Integer.valueOf(
+                                            NetworkManagerMixin.IP_TOS));
                                 } catch (final ChannelException _) {
                                     // -- Does nothing
                                 }
@@ -126,9 +126,8 @@ public abstract class NetworkManagerMixin {
                                     // -- Does nothing
                                 }
                                 channel.pipeline().addFirst("socks_connector",
-                                    new SOCKSv5Handler(proxyHostAddress,
-                                        proxyHostPort, targetHostAddress,
-                                        (short) port, socksPromise));
+                                    new SOCKSv5Handler(proxySocketAddress,
+                                        targetSocketAddress, socksPromise));
                             }
                         });
                     try {
@@ -143,7 +142,8 @@ public abstract class NetworkManagerMixin {
                         }
                         channel.pipeline()
                             .addLast("timeout",
-                                new ReadTimeoutHandler(20))
+                                new ReadTimeoutHandler(
+                                    NetworkManagerMixin.READ_TIMEOUT))
                             .addLast("splitter",
                                 new MessageDeserializer2())
                             .addLast("decoder",
@@ -187,7 +187,9 @@ public abstract class NetworkManagerMixin {
         } catch (final Throwable t) {
             GTNHCustomizer.getLogger()
                 .warn(
-                    "Fatal unhandled exception in proxy support mixin while attempting server connection, falling back to Minecraft's original code!");
+                    "Fatal unhandled exception in proxy support mixin while attempting server connection!");
+            GTNHCustomizer.getLogger()
+                .warn("Falling back to Minecraft's original code!");
             GTNHCustomizer.getLogger()
                 .warn(t);
             // -- Any unhandled exceptions, just call the original method

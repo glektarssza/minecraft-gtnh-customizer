@@ -60,7 +60,7 @@ public abstract class WaypointsManagerMixins {
     /**
      * Inject into the {@link WaypointsManager#canTeleport} method.
      *
-     * @param displayingTeleportableWorld Whether the waypoints manager is
+     * @param _displayingTeleportableWorld Whether the waypoints manager is
      *        display a world that can be teleported to.
      * @param displayedWorld The world that is currently being displayed in the
      *        waypoints manager.
@@ -90,8 +90,6 @@ public abstract class WaypointsManagerMixins {
      *
      * @param player The player on which the method was invoked.
      * @param originalTeleportCommand The teleport command being invoked.
-     * @param x The X coordinate local parameter.
-     * @param z The X coordinate local parameter.
      * @param selected The selected waypoint local parameter.
      * @param displayedWorld The displayed world local parameter.
      * @param tpCommandPrefix The teleport command prefix local parameter.

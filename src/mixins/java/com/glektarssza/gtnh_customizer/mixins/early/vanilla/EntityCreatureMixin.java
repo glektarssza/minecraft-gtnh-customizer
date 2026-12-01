@@ -25,17 +25,18 @@ public class EntityCreatureMixin {
 
     /**
      * Mixin for the {@link EntityCreature#setTarget} method.
+     *
+     * @param target The target to set.
+     * @param ci The callback return information.
      */
     @Inject(method = "setTarget", at = @At(value = "HEAD"), cancellable = true)
-    public void overrideSetTarget(Entity target, CallbackInfo ci) {
+    public void overrideSetTarget(final Entity target, final CallbackInfo ci) {
         if (target == null) {
             return;
         }
-        if (!(target instanceof EntityPlayer)) {
+        if (!(target instanceof final EntityPlayer player)) {
             return;
         }
-        EntityPlayer player = (EntityPlayer) target;
-
         if (PlayerUtils.getIsPlayerGloballyImmune(player)) {
             ci.cancel();
         }
@@ -43,17 +44,19 @@ public class EntityCreatureMixin {
 
     /**
      * Mixin for the {@link EntityCreature#updateEntityActionState} method.
+     *
+     * @param ci The callback information.
      */
     @Inject(method = "updateEntityActionState", at = @At(value = "INVOKE_ASSIGN", target = "net.minecraft.entity.EntityCreature.findPlayerToAttack()Lnet/minecraft/entity/Entity;"))
-    public void updateEntityActionState$disableIfConfigured(CallbackInfo ci) {
-        Entity target = this.entityToAttack;
+    public void updateEntityActionState$disableIfConfigured(
+        final CallbackInfo ci) {
+        final Entity target = this.entityToAttack;
         if (target == null) {
             return;
         }
-        if (!(target instanceof EntityPlayer)) {
+        if (!(target instanceof final EntityPlayer player)) {
             return;
         }
-        EntityPlayer player = (EntityPlayer) target;
         if (PlayerUtils.getIsPlayerGloballyImmune(player)) {
             this.entityToAttack = null;
         }
