@@ -18,17 +18,20 @@ import com.glektarssza.gtnh_customizer.utils.PlayerUtils;
 public class EntityLivingMixin {
     /**
      * Mixin for the {@link EntityLiving#setAttackTarget} method.
+     *
+     * @param target The target to set the attack target to.
+     * @param ci The callback information.
      */
     @Inject(method = "setAttackTarget", at = @At(value = "HEAD"), cancellable = true)
-    public void setAttackTarget$disableIfConfigured(EntityLivingBase target,
-        CallbackInfo ci) {
+    public void setAttackTarget$disableIfConfigured(
+        final EntityLivingBase target,
+        final CallbackInfo ci) {
         if (target == null) {
             return;
         }
-        if (!(target instanceof EntityPlayer)) {
+        if (!(target instanceof final EntityPlayer player)) {
             return;
         }
-        EntityPlayer player = (EntityPlayer) target;
         if (PlayerUtils.getIsPlayerGloballyImmune(player)) {
             ci.cancel();
         }

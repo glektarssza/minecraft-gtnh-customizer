@@ -18,18 +18,19 @@ import com.glektarssza.gtnh_customizer.utils.PlayerUtils;
 public class EntitySpiderMixin {
     /**
      * Mixin for the {@code findPlayerToAttack} method.
+     *
+     * @param cir The callback return information.
      */
     @Inject(method = "findPlayerToAttack", at = @At("RETURN"), cancellable = true)
     public void findPlayerToAttack$disableIfConfigured(
-        CallbackInfoReturnable<Entity> cir) {
-        Entity target = cir.getReturnValue();
+        final CallbackInfoReturnable<Entity> cir) {
+        final Entity target = cir.getReturnValue();
         if (target == null) {
             return;
         }
-        if (!(target instanceof EntityPlayer)) {
+        if (!(target instanceof final EntityPlayer player)) {
             return;
         }
-        EntityPlayer player = (EntityPlayer) target;
         if (PlayerUtils.getIsPlayerGloballyImmune(player)) {
             cir.setReturnValue(null);
         }

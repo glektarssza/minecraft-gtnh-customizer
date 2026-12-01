@@ -33,7 +33,7 @@ public abstract class EntitySilverfishMixin extends EntityMob {
     /**
      * Mixin for the {@code findPlayerToAttack} method.
      *
-     * @param cir The callback info.
+     * @param cir The callback return information.
      */
     @Inject(method = "findPlayerToAttack", at = @At("RETURN"), cancellable = true)
     public void findPlayerToAttack$disableIfConfigured(
@@ -42,10 +42,9 @@ public abstract class EntitySilverfishMixin extends EntityMob {
         if (target == null) {
             return;
         }
-        if (!(target instanceof EntityPlayer)) {
+        if (!(target instanceof final EntityPlayer player)) {
             return;
         }
-        final EntityPlayer player = (EntityPlayer) target;
         if (PlayerUtils.getIsPlayerGloballyImmune(player)) {
             cir.setReturnValue(null);
         }
