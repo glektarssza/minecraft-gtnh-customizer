@@ -78,6 +78,7 @@
 * Updated VSCode workspaces.
 * Migrated API from v1 to v2.
 * Updated Spotless from v8.8.0 to v8.11.0.
+* Addressed various CodeQL and Checkstyle issues.
 
 ## 0.18.3 ##
 
