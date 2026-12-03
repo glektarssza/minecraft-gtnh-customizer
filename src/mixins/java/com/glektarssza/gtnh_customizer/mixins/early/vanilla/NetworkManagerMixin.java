@@ -41,12 +41,12 @@ public abstract class NetworkManagerMixin {
     /**
      * The IP TOS.
      */
-    public static final int IP_TOS = 24;
+    private static final int IP_TOS = 24;
 
     /**
      * The timeout for reading from the pipeline.
      */
-    public static final int READ_TIMEOUT = 20;
+    private static final int READ_TIMEOUT = 20;
 
     /**
      * A wrapper around the
