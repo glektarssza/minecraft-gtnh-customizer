@@ -5,6 +5,7 @@
 
 <summary><b>Table of Contents</b></summary>
 
+* [0.19.2](#0192)
 * [0.19.1](#0191)
 * [0.19.0](#0190)
 * [0.18.3](#0183)
@@ -56,6 +57,14 @@
 * [0.0.0](#000)
 
 </details>
+
+## 0.19.2 ##
+
+<!-- omit in toc -->
+### Bug Fixes ###
+
+* Fixed a crash at startup caused by improper mixin definitions.
+    * This is the last bug fix release, I swear!
 
 ## 0.19.1 ##
 
