@@ -9,6 +9,34 @@
         "[java]": {
             "editor.defaultFormatter": "redhat.java"
         },
+        "[json]": {
+            "editor.formatOnPaste": true,
+            "editor.formatOnSave": true,
+            "editor.formatOnSaveMode": "file",
+            "editor.defaultFormatter": "esbenp.prettier-vscode"
+        },
+        "[jsonc]": {
+            "editor.formatOnPaste": true,
+            "editor.formatOnSave": true,
+            "editor.formatOnSaveMode": "file",
+            "editor.defaultFormatter": "esbenp.prettier-vscode"
+        },
+        "[jsonl]": {
+            "editor.formatOnPaste": true,
+            "editor.formatOnSave": true,
+            "editor.formatOnSaveMode": "file",
+            "editor.defaultFormatter": "esbenp.prettier-vscode"
+        },
+        "bashIde.globPattern": "**/*@(.sh|.inc|.bash|.command|.zsh)",
+        "bashIde.includeAllWorkspaceSymbols": true,
+        "bashIde.shellcheckPath": "/usr/bin/shellcheck",
+        "bashIde.shfmt.binaryNextLine": true,
+        "bashIde.shfmt.caseIndent": true,
+        "bashIde.shfmt.funcNextLine": false,
+        "bashIde.shfmt.languageDialect": "auto",
+        "bashIde.shfmt.path": "/usr/bin/shfmt",
+        "bashIde.shfmt.simplifyCode": true,
+        "bashIde.shfmt.spaceRedirects": true,
         "cSpell.ignorePaths": [
             "vscode-extension",
             ".git/{info,lfs,logs,refs,objects}/**",
@@ -190,6 +218,8 @@
         "java.templates.newFile.enabled": true,
         "java.templates.preferPackagePrivateVisibility": false,
         "java.templates.typeComment": ["/**", " * ", " */"],
+        "prettier.configPath": ".prettierrc.mjs",
+        "prettier.ignorePath": ".prettierignore",
         "terminal.integrated.env.linux": {
             "JAVA_HOME": "/usr/lib/jvm/java-25-temurin/"
         }
