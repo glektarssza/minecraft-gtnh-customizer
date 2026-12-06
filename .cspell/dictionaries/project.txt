@@ -25,13 +25,19 @@ datafaker
 decomp
 decompiled
 deobf
+desugar
+dftp
+dhttp
+dhttps
 diffplug
 dists
 divinerpg
+djava
 dlog
 dmixin
 downgrader
 dragonwell
+dsocks
 dsun
 earlystartup
 ender
@@ -40,6 +46,7 @@ enderminy
 enderzoo
 ensurepath
 envrc
+esbenp
 factorypath
 fml
 foojay
@@ -62,6 +69,7 @@ greatwood
 gregtech
 griefing
 gson
+gssapi
 gtnewhorizons
 gtnh
 gtnhconvention
@@ -137,6 +145,7 @@ pigmen
 pipx
 pnpx
 prefs
+prepender
 railcraft
 rawtypes
 redirector
@@ -145,6 +154,7 @@ refmaps
 remotehub
 reobf
 reobfuscated
+requestor
 retrofuturagradle
 rong
 rshift

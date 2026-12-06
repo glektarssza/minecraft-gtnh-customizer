@@ -37,6 +37,12 @@ gtnh_customizer.config.categories.command.repair_ignores_liquids.tooltip=Whether
 gtnh_customizer.config.categories.command.extinguish_max_volume=Extinguish Max Volume
 gtnh_customizer.config.categories.command.extinguish_max_volume.tooltip=The maximum number of blocks the 'extinguish' command will process.
 
+# Configuration Categories - Networking
+gtnh_customizer.config.categories.networking=Networking Settings
+gtnh_customizer.config.categories.networking.tooltip=Settings relating to networking.
+gtnh_customizer.config.categories.networking.proxy_support_enabled=Proxy Support
+gtnh_customizer.config.categories.networking.proxy_support_enabled.tooltip=Whether proxy support is enabled.
+
 # Configuration Categories - Debugging
 gtnh_customizer.config.categories.debugging=Debugging Settings
 gtnh_customizer.config.categories.debugging.tooltip=Settings relating to debugging.

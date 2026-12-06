@@ -3,14 +3,14 @@ package com.glektarssza.gtnh_customizer.mixins.extensions.journeymap;
 import net.minecraft.client.gui.FontRenderer;
 
 import com.glektarssza.gtnh_customizer.api.v2.annotation.NotNull;
-import com.glektarssza.gtnh_customizer.mixins.extensions.vanilla.ITextBoxAccessor;
+import com.glektarssza.gtnh_customizer.mixins.extensions.vanilla.IGuiTextFieldAccessor;
 
 import journeymap.client.ui.component.TextBox;
 
 /**
  * A text box which displays "ghost text" when it has no contents.
  */
-public class GhostTextBox extends TextBox implements ITextBoxAccessor {
+public class GhostTextBox extends TextBox implements IGuiTextFieldAccessor {
     /**
      * The text to display when the instance has no contents.
      */

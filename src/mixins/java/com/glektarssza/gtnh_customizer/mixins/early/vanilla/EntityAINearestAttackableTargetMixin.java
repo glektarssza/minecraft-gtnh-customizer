@@ -25,14 +25,15 @@ public abstract class EntityAINearestAttackableTargetMixin {
 
     /**
      * Mixin for the {@code shouldExecute} method.
+     *
+     * @param cir The callback return information.
      */
     @Inject(method = "shouldExecute", at = @At("RETURN"), cancellable = true)
     private void shouldExecute$disableIfConfigured(
-        CallbackInfoReturnable<Boolean> cir) {
-        if (!(this.targetEntity instanceof EntityPlayer)) {
+        final CallbackInfoReturnable<Boolean> cir) {
+        if (!(this.targetEntity instanceof final EntityPlayer player)) {
             return;
         }
-        EntityPlayer player = (EntityPlayer) this.targetEntity;
         if (PlayerUtils.getIsPlayerGloballyImmune(player)) {
             this.targetEntity = null;
             cir.setReturnValue(false);

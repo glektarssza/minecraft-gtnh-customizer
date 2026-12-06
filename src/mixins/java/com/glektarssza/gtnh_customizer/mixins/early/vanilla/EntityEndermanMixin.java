@@ -19,11 +19,13 @@ import com.glektarssza.gtnh_customizer.utils.PlayerUtils;
 public class EntityEndermanMixin {
     /**
      * Mixin for the {@code findPlayerToAttack} method.
+     *
+     * @param cir The callback return information.
      */
     @Inject(method = "findPlayerToAttack", at = @At("RETURN"), cancellable = true)
     public void findPlayerToAttack$disableIfConfigured(
-        CallbackInfoReturnable<Entity> cir) {
-        Entity returnValue = cir.getReturnValue();
+        final CallbackInfoReturnable<Entity> cir) {
+        final Entity returnValue = cir.getReturnValue();
         EntityPlayer player = null;
         if (returnValue instanceof EntityPlayer) {
             player = (EntityPlayer) returnValue;
@@ -38,10 +40,14 @@ public class EntityEndermanMixin {
 
     /**
      * Mixin for the {@code shouldAttackPlayer} method.
+     *
+     * @param player The player to check whether we should attack.
+     * @param cir The callback return information.
      */
     @Inject(method = "shouldAttackPlayer", at = @At("RETURN"), cancellable = true)
-    public void shouldAttackPlayer$disableIfConfigured(EntityPlayer player,
-        CallbackInfoReturnable<Boolean> cir) {
+    public void shouldAttackPlayer$disableIfConfigured(
+        final EntityPlayer player,
+        final CallbackInfoReturnable<Boolean> cir) {
         if (player == null) {
             return;
         }
@@ -52,10 +58,12 @@ public class EntityEndermanMixin {
 
     /**
      * Mixin for the {@code teleportTo} method.
+     *
+     * @param cir The callback return information.
      */
-    @Inject(method = "teleportTo", at = @At("HEAD"), cancellable = true)
-    public void teleportTo$disableIfConfigured(double x, double y, double z,
-        CallbackInfoReturnable<Boolean> cir) {
+    @Inject(method = "teleportTo(DDD)Z", at = @At("HEAD"), cancellable = true)
+    public void teleportTo$disableIfConfigured(
+        final CallbackInfoReturnable<Boolean> cir) {
         if (Config.getPreventEnderMobTeleportation()) {
             cir.setReturnValue(false);
         }

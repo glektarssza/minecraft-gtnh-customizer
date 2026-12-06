@@ -25,18 +25,19 @@ public class EntityGhastMixin {
 
     /**
      * Mixin for the {@code updateEntityActionState} method.
+     *
+     * @param ci The callback information.
      */
     @Inject(method = "updateEntityActionState", at = @At(value = "INVOKE_ASSIGN", target = "net.minecraft.world.World.getClosestVulnerablePlayerToEntity(Lnet/minecraft/entity/Entity;D)Lnet/minecraft/entity/player/EntityPlayer;"), cancellable = false)
-    public void updateEntityActionState$disableIfConfigured(CallbackInfo ci) {
-        Entity target = this.targetedEntity;
+    public void updateEntityActionState$disableIfConfigured(
+        final CallbackInfo ci) {
+        final Entity target = this.targetedEntity;
         if (target == null) {
             return;
         }
-        if (!(target instanceof EntityPlayer)) {
+        if (!(target instanceof final EntityPlayer player)) {
             return;
         }
-        EntityPlayer player = (EntityPlayer) target;
-
         if (PlayerUtils.getIsPlayerGloballyImmune(player)) {
             this.targetedEntity = null;
         }

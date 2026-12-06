@@ -69,7 +69,6 @@ public class EarlyMixinInitializer
         final List<String> mixins = new ArrayList<String>();
 
         // -- Vanilla mixins
-        mixins.add("accessor.vanilla.ITextBoxFontAccessor");
         mixins.add("vanilla.EntityAIArrowAttackMixin");
         mixins.add("vanilla.EntityAIAttackOnCollideMixin");
         mixins.add("vanilla.EntityAICreeperSwellMixin");
@@ -88,6 +87,7 @@ public class EarlyMixinInitializer
         mixins.add("vanilla.EntitySilverfishMixin");
         mixins.add("vanilla.EntitySpiderMixin");
         mixins.add("vanilla.EntityWitherMixin");
+        mixins.add("vanilla.NetworkManagerMixin");
         mixins.add("vanilla.PotionMixin");
         mixins.add("vanilla.WorldMixin");
         return mixins;

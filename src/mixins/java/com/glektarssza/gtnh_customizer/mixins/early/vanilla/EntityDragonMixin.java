@@ -22,33 +22,42 @@ import com.glektarssza.gtnh_customizer.utils.PlayerUtils;
 @Mixin(EntityDragon.class)
 public class EntityDragonMixin {
     /**
+     * The distance from which the dragon attacks from.
+     */
+    private static final float ATTACK_DISTANCE = 10.0f;
+
+    /**
      * A shadow of the {@code target} field.
      */
-    @Shadow()
+    @Shadow
     private Entity target;
 
     /**
      * Mixin for the {@code attackEntitiesInList} method.
+     *
+     * @param targetEntities The entities being targeted.
+     * @param ci The callback information.
      */
     @SuppressWarnings("rawtypes")
     @Inject(method = "attackEntitiesInList", at = @At("HEAD"), cancellable = true)
-    private void attackEntitiesInList$disableIfConfigured(List targetEntities,
-        CallbackInfo ci) {
-        EntityDragon self = (EntityDragon) (Object) this;
+    private void attackEntitiesInList$disableIfConfigured(
+        final List targetEntities,
+        final CallbackInfo ci) {
+        final EntityDragon self = (EntityDragon) (Object) this;
         for (int i = 0; i < targetEntities.size(); ++i) {
-            Entity target = (Entity) targetEntities.get(i);
+            final Entity targetEntity = (Entity) targetEntities.get(i);
             EntityPlayer player = null;
-            if (target instanceof EntityLivingBase) {
-                if (target instanceof EntityPlayer) {
-                    player = (EntityPlayer) target;
+            if (targetEntity instanceof EntityLivingBase) {
+                if (targetEntity instanceof EntityPlayer) {
+                    player = (EntityPlayer) targetEntity;
                 }
                 if (player != null) {
                     if (PlayerUtils.getIsPlayerGloballyImmune(player)) {
                         continue;
                     }
                 }
-                target.attackEntityFrom(DamageSource.causeMobDamage(self),
-                    10.0F);
+                targetEntity.attackEntityFrom(DamageSource.causeMobDamage(self),
+                    EntityDragonMixin.ATTACK_DISTANCE);
             }
         }
         ci.cancel();
@@ -56,9 +65,11 @@ public class EntityDragonMixin {
 
     /**
      * Mixin for the {@code setNewTarget} method.
+     *
+     * @param ci The callback information.
      */
     @Inject(method = "setNewTarget", at = @At("TAIL"), cancellable = true)
-    private void setNewTarget$disableIfConfigured(CallbackInfo ci) {
+    private void setNewTarget$disableIfConfigured(final CallbackInfo ci) {
         EntityPlayer player = null;
         if (this.target instanceof EntityPlayer) {
             player = (EntityPlayer) this.target;

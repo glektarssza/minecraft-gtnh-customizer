@@ -18,15 +18,19 @@ import com.glektarssza.gtnh_customizer.utils.PlayerUtils;
 public class EntityAITargetMixin {
     /**
      * Mixin for the {@code isSuitableTarget} method.
+     *
+     * @param target The target to check for validity.
+     * @param includeInvincibles Whether to include invincible targets.
+     * @param cir The callback return information.
      */
     @Inject(method = "isSuitableTarget", at = @At("RETURN"), cancellable = true)
-    private void isSuitableTarget$disableIfConfigured(EntityLivingBase target,
-        boolean includeInvincibles,
-        CallbackInfoReturnable<Boolean> cir) {
-        if (!(target instanceof EntityPlayer)) {
+    private void isSuitableTarget$disableIfConfigured(
+        final EntityLivingBase target,
+        final boolean includeInvincibles,
+        final CallbackInfoReturnable<Boolean> cir) {
+        if (!(target instanceof final EntityPlayer player)) {
             return;
         }
-        EntityPlayer player = (EntityPlayer) target;
         if (PlayerUtils.getIsPlayerGloballyImmune(player)) {
             cir.setReturnValue(false);
         }

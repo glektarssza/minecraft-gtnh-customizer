@@ -5,6 +5,8 @@
 
 <summary><b>Table of Contents</b></summary>
 
+* [0.19.2](#0192)
+* [0.19.1](#0191)
 * [0.19.0](#0190)
 * [0.18.3](#0183)
 * [0.18.2](#0182)
@@ -56,7 +58,27 @@
 
 </details>
 
+## 0.19.2 ##
+
+<!-- omit in toc -->
+### Bug Fixes ###
+
+* Fixed a crash at startup caused by improper mixin definitions.
+    * This is the last bug fix release, I swear!
+
+## 0.19.1 ##
+
+<!-- omit in toc -->
+### Bug Fixes ###
+
+* Fixed a crash at startup caused by a removed mixin still trying to be loaded.
+
 ## 0.19.0 ##
+
+<!-- omit in toc -->
+### Features ###
+
+* Support connecting to servers via SOCKSv5 proxies.
 
 <!-- omit in toc -->
 ### Bug Fixes ###
@@ -73,6 +95,7 @@
 * Updated VSCode workspaces.
 * Migrated API from v1 to v2.
 * Updated Spotless from v8.8.0 to v8.11.0.
+* Addressed various CodeQL and Checkstyle issues.
 
 ## 0.18.3 ##
 

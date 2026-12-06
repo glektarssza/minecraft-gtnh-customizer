@@ -15,12 +15,14 @@ import com.glektarssza.gtnh_customizer.utils.IWorldExtensions;
 import com.glektarssza.gtnh_customizer.utils.PlayerUtils;
 
 /**
- * Mixin for the {@code World} class.
+ * Mixin for the {@link World} class.
  */
 @Mixin(World.class)
 public abstract class WorldMixin implements IWorldExtensions {
     /**
      * A shadow of the {@code func_152379_p} method.
+     *
+     * @return The world render distance.
      */
     @Shadow
     protected int func_152379_p() {
@@ -29,16 +31,20 @@ public abstract class WorldMixin implements IWorldExtensions {
 
     /**
      * Mixin for the {@code getClosestVulnerablePlayerToEntity} method.
+     *
+     * @param entityIn The entity to check whether it is inside the distance.
+     * @param distance The distance to check for the entity inside of.
+     * @param cir The callback return information.
      */
     @Inject(method = "getClosestVulnerablePlayerToEntity", at = @At("RETURN"), cancellable = true)
     private void getClosestVulnerablePlayerToEntity$disableIfConfigured(
-        Entity entityIn,
-        double distance,
-        CallbackInfoReturnable<EntityPlayer> cir) {
+        final Entity entityIn,
+        final double distance,
+        final CallbackInfoReturnable<EntityPlayer> cir) {
         if (!(entityIn instanceof EntityLiving)) {
             return;
         }
-        EntityPlayer player = cir.getReturnValue();
+        final EntityPlayer player = cir.getReturnValue();
         if (player == null) {
             return;
         }

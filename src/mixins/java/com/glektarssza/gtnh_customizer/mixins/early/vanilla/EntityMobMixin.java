@@ -4,7 +4,6 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.monster.EntityMob;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.util.DamageSource;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -20,17 +19,18 @@ import com.glektarssza.gtnh_customizer.utils.PlayerUtils;
 public class EntityMobMixin {
     /**
      * Mixin for the {@code findPlayerToAttack} method.
+     *
+     * @param cir The callback return information.
      */
     @Inject(method = "findPlayerToAttack", at = @At("RETURN"), cancellable = true)
-    public void findPlayerToAttack(CallbackInfoReturnable<Entity> cir) {
-        Entity target = cir.getReturnValue();
+    public void findPlayerToAttack(final CallbackInfoReturnable<Entity> cir) {
+        final Entity target = cir.getReturnValue();
         if (target == null) {
             return;
         }
-        if (!(target instanceof EntityPlayer)) {
+        if (!(target instanceof final EntityPlayer player)) {
             return;
         }
-        EntityPlayer player = (EntityPlayer) target;
         if (PlayerUtils.getIsPlayerGloballyImmune(player)) {
             cir.setReturnValue(null);
         }
@@ -38,24 +38,23 @@ public class EntityMobMixin {
 
     /**
      * Mixin for the {@code attackEntityFrom} method.
+     *
+     * @param cir The callback return information.
      */
-    @Inject(method = "attackEntityFrom", at = @At("RETURN"), cancellable = true)
-    public void attackEntityFrom$disableIfConfigured(DamageSource damageSource,
-        float amount,
-        CallbackInfoReturnable<Boolean> cir) {
-        EntityMob self = (EntityMob) (Object) this;
-        Entity targetEntity = self.getEntityToAttack();
+    @Inject(method = "attackEntityFrom(Lnet/minecraft/util/DamageSource;F)Z", at = @At("RETURN"), cancellable = true)
+    public void attackEntityFrom$disableIfConfigured(
+        final CallbackInfoReturnable<Boolean> cir) {
+        final EntityMob self = (EntityMob) (Object) this;
+        final Entity targetEntity = self.getEntityToAttack();
         if (targetEntity == null) {
             return;
         }
-        if (!(targetEntity instanceof EntityLivingBase)) {
+        if (!(targetEntity instanceof final EntityLivingBase target)) {
             return;
         }
-        EntityLivingBase target = (EntityLivingBase) targetEntity;
-        if (!(target instanceof EntityPlayer)) {
+        if (!(target instanceof final EntityPlayer player)) {
             return;
         }
-        EntityPlayer player = (EntityPlayer) target;
         if (PlayerUtils.getIsPlayerGloballyImmune(player)) {
             self.setTarget(null);
         }
